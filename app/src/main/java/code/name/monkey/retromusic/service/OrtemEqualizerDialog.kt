@@ -25,7 +25,7 @@ class OrtemEqualizerDialog : DialogFragment() {
         val ctx = requireContext()
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
             return MaterialAlertDialogBuilder(ctx)
-                .setTitle("Metrortem Equalizer")
+                .setTitle("MetrorteM Equalizer")
                 .setMessage("Requires Android 9 or higher.")
                 .setPositiveButton("Close", null)
                 .create()

@@ -1,4 +1,4 @@
-# Metrortem
+# MetrorteM
 
 🌐 **Idioma / Language:** [English](README.md) | **Español**
 
@@ -6,7 +6,7 @@
 
 ## Acerca de este fork
 
-Metrortem nació con un objetivo personal: lograr una reproducción de audio de alta precisión sobre una base de código abierto 100 % libre, sin conexión (offline) y modificable. Todo el mérito de la arquitectura principal, el diseño, las funciones y la configuración base pertenece a Metro y a sus autores originales. Sin su trabajo fundamental este fork no existiría.
+MetrorteM nació con un objetivo personal: lograr una reproducción de audio de alta precisión sobre una base de código abierto 100 % libre, sin conexión (offline) y modificable. Todo el mérito de la arquitectura principal, el diseño, las funciones y la configuración base pertenece a Metro y a sus autores originales. Sin su trabajo fundamental este fork no existiría.
 
 ## ⚠ Aviso sobre soporte y mantenimiento
 
@@ -26,7 +26,7 @@ Este repositorio se publica estrictamente para compartir el código fuente bajo 
 
 - **Acceso rápido al ecualizador en Reproduciendo ahora:** Icono directo de ecualizador en la barra inferior de la reproducción activa.
 
-- **Identidad propia:** El identificador de paquete independiente permite mantener instalado Metro junto con Metrortem.
+- **Identidad propia:** El identificador de paquete independiente permite mantener instalado Metro junto con MetrorteM.
 
 - **Experiencia mejorada en Android Auto:** Integración y facilidad de reproducción optimizadas para Android Auto.
 
@@ -42,6 +42,6 @@ Se mantienen intactas todas las funciones principales de Metro, incluyendo:
 
 ## 🗂 Licencia
 
-Metrortem se distribuye bajo la licencia GNU General Public License v3.0 (GPLv3), disponible en `LICENSE.md`.
+MetrorteM se distribuye bajo la licencia GNU General Public License v3.0 (GPLv3), disponible en `LICENSE.md`.
 
-**Nota: Metrortem es estrictamente un reproductor de música local sin conexión. No admite la descarga de música ni la reproducción en streaming por internet.**
+**Nota: MetrorteM es estrictamente un reproductor de música local sin conexión. No admite la descarga de música ni la reproducción en streaming por internet.**

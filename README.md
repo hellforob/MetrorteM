@@ -1,4 +1,4 @@
-# Metrortem
+# MetrorteM
 
 🌐 **Language / Idioma:** **English** | [Español](README.es.md)
 
@@ -7,7 +7,7 @@
 
 ## About This Fork
 
-Metrortem was built for a personal goal: achieving high-precision audio playback on top of a 100% libre, offline, and modifiable open-source base.
+MetrorteM was built for a personal goal: achieving high-precision audio playback on top of a 100% libre, offline, and modifiable open-source base.
 All credit for the core architecture, design, features, and baseline settings belongs to Metro and its original authors. Without their foundational work, this fork would not exist.
 
 
@@ -30,7 +30,7 @@ This repository is published strictly to share the source code under a free lice
 
 - **Quick Now Playing EQ Shortcut:** Direct equalizer icon in the now playing button toolbar.
 
-- **Custom Identity:** Independent package ID allows maintaining Metro installed alongside Metrortem.
+- **Custom Identity:** Independent package ID allows maintaining Metro installed alongside MetrorteM.
 
 - **Enhanced Android Auto Experience:** Improved Android Auto integration and playback usability.
 
@@ -47,7 +47,7 @@ All core features from Metro remain intact, including:
 
 ## 🗂 License
 
-Metrortem is released under the GNU General Public License v3.0 (GPLv3), available in LICENSE.md.
+MetrorteM is released under the GNU General Public License v3.0 (GPLv3), available in LICENSE.md.
 
 
-**Please note: Metrortem is strictly an offline local music player. It does not support music downloading or online music streaming.**
+**Please note: MetrorteM is strictly an offline local music player. It does not support music downloading or online music streaming.**

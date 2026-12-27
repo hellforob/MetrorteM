@@ -1,4 +1,4 @@
-name: Compilar APK Metrortem
+name: Compilar APK MetrorteM
 
 on:
   push:
@@ -27,5 +27,5 @@ jobs:
       - name: Guardar APK para descargar
         uses: actions/upload-artifact@v4
         with:
-          name: Metrortem-debug-apk
+          name: MetrorteM-debug-apk
           path: app/build/outputs/apk/**/*.apk

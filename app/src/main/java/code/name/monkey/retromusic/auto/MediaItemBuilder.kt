@@ -84,6 +84,11 @@ internal object AutoMediaItem {
             return result
         }
 
+        fun icon(bitmap: android.graphics.Bitmap?): Builder {
+            mBuilder?.setIconBitmap(bitmap)
+            return this
+        }
+
         init {
             mBuilder = MediaDescriptionCompat.Builder()
         }

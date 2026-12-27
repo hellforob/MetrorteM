@@ -28,7 +28,13 @@ Este repositorio se publica estrictamente para compartir el código fuente bajo 
 
 - **Identidad propia:** El identificador de paquete independiente permite mantener instalado Metro junto con MetrorteM.
 
-- **Experiencia mejorada en Android Auto:** Integración y facilidad de reproducción optimizadas para Android Auto.
+- **Caché jerárquica de carpetas en memoria:** Pre-indexa en RAM el árbol de directorios y los metadatos de las pistas para evitar lecturas repetidas de disco y consultas a MediaStore, logrando una carga y puesta en cola casi instantáneas incluso en carpetas con más de 1.000 canciones.
+
+- **Navegación por carpetas y Android Auto optimizados:**
+
+  - **Botón «Play All» recursivo e instantáneo:** Acceso directo al principio de cada carpeta en Android Auto para encolar y reproducir al momento todas sus pistas.
+  - **Agrupación alfabética inteligente en cuadrícula:** Organiza automáticamente las carpetas grandes (>60 canciones) en botones de cuadrícula de alto contraste (#, A–Z) en Android Auto para evitar el scroll interminable.
+  - **Conteo de pistas y duración total:** Muestra el número de canciones y la duración acumulada debajo de cada carpeta tanto en Android Auto como en el explorador de carpetas del móvil.
 
 - **Modo reloj digital (Reproduciendo ahora y Android Auto):** Opción en *Personalize* para sustituir la carátula por un reloj digital grande de alto contraste con fecha, generado dinámicamente también para Android Auto.
 

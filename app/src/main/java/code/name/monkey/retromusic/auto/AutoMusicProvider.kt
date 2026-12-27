@@ -29,7 +29,7 @@ import code.name.monkey.retromusic.fragments.folder.FoldersFragment
 import code.name.monkey.retromusic.util.FileUtil
 import java.io.File
 import java.io.FileFilter
-
+import code.name.monkey.retromusic.auto.AutoFolderCache
 
 /**
  * Created by Beesham Sarendranauth (Beesham)
@@ -133,13 +133,22 @@ class AutoMusicProvider(
                 addFolderChildren(rootDir, mediaItems)
             }
             else -> {
-                if (mediaId != null && mediaId.startsWith(AutoMediaIDHelper.MEDIA_ID_MUSICS_BY_FOLDER)) {
+                if (mediaId != null && mediaId.startsWith("FOLDER_ALPHA_")) {
+                    // Formato: FOLDER_ALPHA_<bucketKey>|<canonicalPath>
+                    val payload = mediaId.removePrefix("FOLDER_ALPHA_")
+                    val separatorIndex = payload.indexOf('|')
+                    if (separatorIndex != -1) {
+                        val bucketKey = payload.substring(0, separatorIndex)
+                        val folderPath = payload.substring(separatorIndex + 1)
+                        addAlphaBucketChildren(folderPath, bucketKey, mediaItems)
+                    }
+                } else if (mediaId != null && mediaId.startsWith(AutoMediaIDHelper.MEDIA_ID_MUSICS_BY_FOLDER)) {
                     val folderPath = mediaId.removePrefix(AutoMediaIDHelper.MEDIA_ID_MUSICS_BY_FOLDER + "_")
-                    val dir = File(folderPath)
+                    val dir = FileUtil.safeGetCanonicalFile(File(folderPath))
                     mediaItems.add(
                         AutoMediaItem.with(mContext)
                             .asPlayable()
-                            .path("PLAY_ALL_FOLDER_" + dir.absolutePath)
+                            .path("PLAY_ALL_FOLDER_" + dir.canonicalPath)
                             .icon(R.drawable.ic_play_arrow)
                             .title("Play all")
                             .build()
@@ -320,37 +329,158 @@ class AutoMusicProvider(
             .icon(MusicUtil.getMediaStoreAlbumCoverUri(song.albumId))
             .build()
     }
+
+    companion object {
+        private const val ALPHA_GROUP_THRESHOLD = 60
+    }
+
     private fun addFolderChildren(
         directory: File,
         mediaItems: MutableList<MediaBrowserCompat.MediaItem>
     ) {
-        if (!directory.exists() || !directory.isDirectory) return
-        val files = FileUtil.listFiles(directory, FoldersFragment.AUDIO_FILE_FILTER)
-        files.sortWith { lhs, rhs ->
-            when {
-                lhs.isDirectory && !rhs.isDirectory -> -1
-                !lhs.isDirectory && rhs.isDirectory -> 1
-                else -> lhs.name.compareTo(rhs.name, ignoreCase = true)
-            }
+        AutoFolderCache.ensureCache(songsRepository)
+
+        val canonicalPath = try {
+            directory.canonicalPath
+        } catch (e: Exception) {
+            directory.absolutePath
         }
-        val currentFolderMediaId = "${AutoMediaIDHelper.MEDIA_ID_MUSICS_BY_FOLDER}_${directory.canonicalPath}"
-        for (file in files) {
-            if (file.isDirectory) {
-                mediaItems.add(
-                    AutoMediaItem.with(mContext)
-                        .asBrowsable()
-                        .path("${AutoMediaIDHelper.MEDIA_ID_MUSICS_BY_FOLDER}_${file.canonicalPath}")
-                        .icon(R.drawable.ic_folder)
-                        .title(file.name)
-                        .build()
-                )
-            } else {
-                val matchedSongs = FileUtil.matchFilesWithMediaStore(mContext, listOf(file))
-                if (matchedSongs.isNotEmpty()) {
-                    mediaItems.add(getPlayableSong(currentFolderMediaId, matchedSongs.first()))
-                }
+
+        val folderNode = AutoFolderCache.getFolder(canonicalPath) ?: return
+        val currentFolderMediaId = "${AutoMediaIDHelper.MEDIA_ID_MUSICS_BY_FOLDER}_$canonicalPath"
+
+        // 1. Subcarpetas reales
+        for (subFolder in folderNode.subFolders) {
+            val isAlphaGrid = subFolder.songs.size > ALPHA_GROUP_THRESHOLD
+            val allSubFolderSongs = AutoFolderCache.getAllSongsRecursive(subFolder.path)
+            mediaItems.add(
+                AutoMediaItem.with(mContext)
+                    .asBrowsable()
+                    .gridLayout(isAlphaGrid)
+                    .path("${AutoMediaIDHelper.MEDIA_ID_MUSICS_BY_FOLDER}_${subFolder.path}")
+                    .icon(R.drawable.ic_folder)
+                    .title(subFolder.name)
+                    .subTitle(MusicUtil.getPlaylistInfoString(mContext, allSubFolderSongs))
+                    .build()
+            )
+        }
+
+        // 2. Si hay pocas canciones, mostrarlas directamente
+        if (folderNode.songs.size <= ALPHA_GROUP_THRESHOLD) {
+            for (song in folderNode.songs) {
+                mediaItems.add(getPlayableSong(currentFolderMediaId, song))
             }
+            return
+        }
+
+        // 3. Si hay muchas canciones (>60), agrupar alfabéticamente por título en cuadrículs
+        val grouped = groupSongsAlphabetically(folderNode.songs)
+        for ((bucketLabel, bucketSongs) in grouped) {
+            mediaItems.add(
+                AutoMediaItem.with(mContext)
+                    .asBrowsable()
+                    .path("FOLDER_ALPHA_${bucketLabel}|$canonicalPath")
+                    .icon(getLetterIconBitmap(bucketLabel))
+                    .title(bucketLabel)
+                    .subTitle(MusicUtil.getPlaylistInfoString(mContext, bucketSongs))
+                    .build()
+            )
         }
     }
 
+    private fun addAlphaBucketChildren(
+        canonicalPath: String,
+        bucketLabel: String,
+        mediaItems: MutableList<MediaBrowserCompat.MediaItem>
+    ) {
+        AutoFolderCache.ensureCache(songsRepository)
+        val folderNode = AutoFolderCache.getFolder(canonicalPath) ?: return
+        val currentFolderMediaId = "${AutoMediaIDHelper.MEDIA_ID_MUSICS_BY_FOLDER}_$canonicalPath"
+
+        val bucketSongs = groupSongsAlphabetically(folderNode.songs)[bucketLabel] ?: return
+        for (song in bucketSongs) {
+            mediaItems.add(getPlayableSong(currentFolderMediaId, song))
+        }
+    }
+
+    private fun groupSongsAlphabetically(songs: List<Song>): LinkedHashMap<String, List<Song>> {
+        // Ordenamos alfabéticamente por título para que los grupos A-Z tengan sentido
+        val sorted = songs.sortedBy { normalizeInitial(it.title) + it.title.lowercase() }
+
+        // Si hay más de 250 canciones, usamos letras individuales (A, B, C...); si no, bloques de 3 letras (A–C, D–F...)
+        val useSingleLetters = sorted.size > 250
+
+        val result = LinkedHashMap<String, MutableList<Song>>()
+        for (song in sorted) {
+            val label = getBucketLabel(song.title, useSingleLetters)
+            result.getOrPut(label) { mutableListOf() }.add(song)
+        }
+        return LinkedHashMap(result)
+    }
+
+    private fun normalizeInitial(text: String): Char {
+        val clean = java.text.Normalizer.normalize(text.trim(), java.text.Normalizer.Form.NFD)
+            .replace("\\p{InCombiningDiacriticalMarks}+".toRegex(), "")
+            .uppercase()
+        val first = clean.firstOrNull { it.isLetterOrDigit() } ?: '#'
+        return if (first.isDigit()) '#' else first
+    }
+
+    private fun getBucketLabel(title: String, singleLetter: Boolean): String {
+        val ch = normalizeInitial(title)
+        if (ch == '#' || ch !in 'A'..'Z') return "#"
+        if (singleLetter) return ch.toString()
+
+        return when (ch) {
+            in 'A'..'C' -> "A – C"
+            in 'D'..'F' -> "D – F"
+            in 'G'..'I' -> "G – I"
+            in 'J'..'L' -> "J – L"
+            in 'M'..'O' -> "M – O"
+            in 'P'..'R' -> "P – R"
+            in 'S'..'U' -> "S – U"
+            else -> "V – Z"
+        }
+    }
+
+    private val letterBitmapCache = mutableMapOf<String, android.graphics.Bitmap>()
+
+    private fun getLetterIconBitmap(label: String): android.graphics.Bitmap {
+        letterBitmapCache[label]?.let { return it }
+
+        val size = 256
+        val bitmap = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bitmap)
+
+        // Fondo oscuro redondeado de alto contraste
+        val bgPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.parseColor("#242933")
+            style = android.graphics.Paint.Style.FILL
+        }
+        val rect = android.graphics.RectF(8f, 8f, size - 8f, size - 8f)
+        canvas.drawRoundRect(rect, 36f, 36f, bgPaint)
+
+        // Borde sutil para separar bien cada botón en la cuadrícula
+        val borderPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.parseColor("#4A5568")
+            style = android.graphics.Paint.Style.STROKE
+            strokeWidth = 4f
+        }
+        canvas.drawRoundRect(rect, 36f, 36f, borderPaint)
+
+        // Texto centrado
+        val textPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.WHITE
+            textAlign = android.graphics.Paint.Align.CENTER
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+            textSize = if (label.length > 2) 76f else 128f
+        }
+
+        val xPos = size / 2f
+        val yPos = (size / 2f) - ((textPaint.descent() + textPaint.ascent()) / 2f)
+        canvas.drawText(label, xPos, yPos, textPaint)
+
+        letterBitmapCache[label] = bitmap
+        return bitmap
+    }
 }

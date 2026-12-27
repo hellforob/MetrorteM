@@ -32,7 +32,12 @@ This repository is published strictly to share the source code under a free lice
 
 - **Custom Identity:** Independent package ID allows maintaining Metro installed alongside MetrorteM.
 
-- **Enhanced Android Auto Experience:** Improved Android Auto integration and playback usability.
+- **In-Memory Folder Tree Cache:** Pre-indexes the local directory hierarchy and track metadata in RAM to eliminate repeated disk reads and MediaStore queries, achieving near-instant loading and queueing even in folders with 1,000+ tracks.
+
+- **Enhanced Folder Browsing & Android Auto Experience:**
+   - **Instant Recursive "Play All" Button:** Direct shortcut at the top of each folder in Android Auto to immediately queue and play all tracks inside.
+   - **Smart Alphabetical Grid Grouping:** Automatically organizes large folders (>60 tracks) into high-contrast grid tiles (#, A–Z) on Android Auto to prevent endless scrolling.
+   - **Track Count & Total Duration Metadata:** Displays the number of songs and cumulative duration beneath each folder across both Android Auto and the mobile folder browser.
 
 - **Digital Clock Mode (Now Playing & Android Auto):** Option in *Personalize* to replace the album cover with a large high-contrast digital clock and date, dynamically rendered for Android Auto as well.
 

@@ -75,6 +75,7 @@ import java.io.FileFilter
 import java.io.IOException
 import java.lang.ref.WeakReference
 import java.util.*
+import org.koin.android.ext.android.get
 
 class FoldersFragment : AbsMainActivityFragment(R.layout.fragment_folder),
     IMainActivityFragmentCallbacks, SelectionCallback, ICallbacks,
@@ -111,6 +112,13 @@ class FoldersFragment : AbsMainActivityFragment(R.layout.fragment_folder),
         setUpRecyclerView()
         setUpAdapter()
         setUpTitle()
+        lifecycleScope.launch(Dispatchers.IO) {
+            val songRepository: code.name.monkey.retromusic.repository.SongRepository = get()
+            code.name.monkey.retromusic.auto.AutoFolderCache.ensureCache(songRepository)
+            withContext(Dispatchers.Main) {
+                adapter?.notifyDataSetChanged()
+            }
+        }
         requireActivity().onBackPressedDispatcher.addCallback(
             viewLifecycleOwner,
             object : OnBackPressedCallback(true) {
@@ -208,6 +216,14 @@ class FoldersFragment : AbsMainActivityFragment(R.layout.fragment_folder),
 
                     R.id.action_set_as_start_directory -> {
                         startDirectory = file
+                        code.name.monkey.retromusic.auto.AutoFolderCache.invalidate()
+                        lifecycleScope.launch(Dispatchers.IO) {
+                            val songRepository: code.name.monkey.retromusic.repository.SongRepository = get()
+                            code.name.monkey.retromusic.auto.AutoFolderCache.ensureCache(songRepository)
+                            withContext(Dispatchers.Main) {
+                                adapter?.notifyDataSetChanged()
+                            }
+                        }
                         showToast(
                             String.format(getString(R.string.new_start_directory), file.path)
                         )

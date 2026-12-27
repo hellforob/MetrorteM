@@ -1195,6 +1195,10 @@ class MusicService : MediaBrowserServiceCompat(),
                     stopForegroundAndNotification()
                 }
             }
+
+            MEDIA_STORE_CHANGED -> {
+                code.name.monkey.retromusic.auto.AutoFolderCache.invalidate()
+            }
         }
     }
 

@@ -38,6 +38,7 @@ import code.name.monkey.retromusic.fragments.folder.FoldersFragment
 import code.name.monkey.retromusic.util.FileUtil
 import java.io.File
 import java.io.FileFilter
+import code.name.monkey.retromusic.auto.AutoFolderCache
 
 /**
  * Created by hemanths on 2019-08-01.
@@ -58,16 +59,16 @@ class MediaSessionCallback(
         super.onPlayFromMediaId(mediaId, extras)
         if (mediaId != null && mediaId.startsWith("PLAY_ALL_FOLDER_")) {
             val folderPath = mediaId.removePrefix("PLAY_ALL_FOLDER_")
-            val directory = File(folderPath)
-            if (directory.exists() && directory.isDirectory) {
-                val allAudioFiles = getAudioFilesRecursively(directory)
-                if (allAudioFiles.isNotEmpty()) {
-                    val folderSongs = FileUtil.matchFilesWithMediaStore(musicService, allAudioFiles)
-                    if (folderSongs.isNotEmpty()) {
-                        musicService.openQueue(ArrayList(folderSongs), 0, true)
-                        musicService.play()
-                    }
-                }
+            val canonicalPath = try {
+                File(folderPath).canonicalPath
+            } catch (e: Exception) {
+                folderPath
+            }
+            // recursive = true mantiene exactamente tu comportamiento actual (incluye subcarpetas)
+            val folderSongs = AutoFolderCache.getSongsForFolder(songRepository, canonicalPath, recursive = true)
+            if (folderSongs.isNotEmpty()) {
+                musicService.openQueue(ArrayList(folderSongs), 0, true)
+                musicService.play()
             }
             return
         }
@@ -135,19 +136,13 @@ class MediaSessionCallback(
                 if (category.startsWith(AutoMediaIDHelper.MEDIA_ID_MUSICS_BY_FOLDER)) {
                     val folderPath =
                         category.removePrefix(AutoMediaIDHelper.MEDIA_ID_MUSICS_BY_FOLDER + "_")
-                    val directory = File(folderPath)
-                    if (directory.exists() && directory.isDirectory) {
-                        val audioOnlyFilter = FileFilter { pathname ->
-                            !pathname.isDirectory && FoldersFragment.AUDIO_FILE_FILTER.accept(
-                                pathname
-                            )
-                        }
-                        val audioFiles = FileUtil.listFiles(directory, audioOnlyFilter)
-                        audioFiles.sortWith { lhs, rhs ->
-                            lhs.name.compareTo(rhs.name, ignoreCase = true)
-                        }
-                        val folderSongs =
-                            FileUtil.matchFilesWithMediaStore(musicService, audioFiles)
+                    val canonicalPath = try {
+                        File(folderPath).canonicalPath
+                    } catch (e: Exception) {
+                        folderPath
+                    }
+                    val folderSongs = AutoFolderCache.getSongsForFolder(songRepository, canonicalPath, recursive = false)
+                    if (folderSongs.isNotEmpty()) {
                         songs.addAll(folderSongs)
                         var songIndex = MusicUtil.indexOfSongInList(folderSongs, itemId)
                         if (songIndex == -1) songIndex = 0

@@ -74,9 +74,21 @@ class SongFileAdapter(
         holder.title?.text = getFileTitle(file)
         if (holder.text != null) {
             if (holder.itemViewType == FILE) {
+                holder.text?.isVisible = true
                 holder.text?.text = getFileText(file)
             } else {
-                holder.text?.isVisible = false
+                val canonicalPath = try {
+                    file.canonicalPath
+                } catch (e: Exception) {
+                    file.absolutePath
+                }
+                val folderSongs = code.name.monkey.retromusic.auto.AutoFolderCache.getAllSongsRecursive(canonicalPath)
+                if (folderSongs.isNotEmpty()) {
+                    holder.text?.isVisible = true
+                    holder.text?.text = MusicUtil.getPlaylistInfoString(activity, folderSongs)
+                } else {
+                    holder.text?.isVisible = false
+                }
             }
         }
 

@@ -28,6 +28,13 @@
 
         <code.name.monkey.appthemehelper.common.prefs.supportv7.ATESwitchPreference
             android:defaultValue="false"
+            android:key="clock_instead_of_cover"
+            android:layout="@layout/list_item_view_switch"
+            android:summary="@string/pref_summary_clock_instead_of_cover"
+            android:title="@string/pref_title_clock_instead_of_cover" />
+
+        <code.name.monkey.appthemehelper.common.prefs.supportv7.ATESwitchPreference
+            android:defaultValue="false"
             android:key="toggle_home_banner"
             android:layout="@layout/list_item_view_switch"
             android:summary="@string/pref_summary_home_banner"

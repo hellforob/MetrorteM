@@ -30,6 +30,9 @@ Este repositorio se publica estrictamente para compartir el código fuente bajo 
 
 - **Experiencia mejorada en Android Auto:** Integración y facilidad de reproducción optimizadas para Android Auto.
 
+- **Modo reloj digital (Reproduciendo ahora y Android Auto):** Opción en *Personalize* para sustituir la carátula por un reloj digital grande de alto contraste con fecha, generado dinámicamente también para Android Auto.
+
+
 ## 📦 Funciones base heredadas
 
 Se mantienen intactas todas las funciones principales de Metro, incluyendo:

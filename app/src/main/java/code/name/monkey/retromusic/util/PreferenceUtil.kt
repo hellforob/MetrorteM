@@ -40,6 +40,10 @@ object PreferenceUtil {
         CategoryInfo(CategoryInfo.Category.Search, false)
     )
 
+    var isClockInsteadOfCover: Boolean
+        get() = sharedPreferences.getBoolean("clock_instead_of_cover", false)
+        set(value) = sharedPreferences.edit { putBoolean("clock_instead_of_cover", value) }
+
     var libraryCategory: List<CategoryInfo>
         get() {
             val gson = Gson()

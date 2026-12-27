@@ -34,6 +34,9 @@ This repository is published strictly to share the source code under a free lice
 
 - **Enhanced Android Auto Experience:** Improved Android Auto integration and playback usability.
 
+- **Digital Clock Mode (Now Playing & Android Auto):** Option in *Personalize* to replace the album cover with a large high-contrast digital clock and date, dynamically rendered for Android Auto as well.
+
+
 ## 📦 Inherited Base Features
 
 All core features from Metro remain intact, including:

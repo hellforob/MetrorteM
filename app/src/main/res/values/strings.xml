@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <resources>
+    <string name="pref_title_clock_instead_of_cover">Clock instead of album cover</string>
+    <string name="pref_summary_clock_instead_of_cover">Show a large digital clock in Now Playing and Android Auto</string>
     <string name="about_album_label">About %s</string>
     <string name="about_settings_summary">Team, social links</string>
     <string name="accent_color">Accent color</string>

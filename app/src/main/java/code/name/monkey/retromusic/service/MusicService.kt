@@ -99,6 +99,8 @@ import org.koin.java.KoinJavaComponent.get
 import java.util.*
 import androidx.car.app.connection.CarConnection
 import androidx.lifecycle.Observer
+import code.name.monkey.retromusic.util.ClockArtworkGenerator
+import code.name.monkey.retromusic.util.PreferenceUtil
 
 /**
  * @author Karim Abou Zeid (kabouzeid), Andrew Neal. Modified by Prathamesh More
@@ -216,6 +218,14 @@ class MusicService : MediaBrowserServiceCompat(),
         }
     }
 
+    private val clockTickReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == Intent.ACTION_TIME_TICK && PreferenceUtil.isClockInsteadOfCover && isPlaying) {
+                updateMediaSessionMetaData(::updateMediaSessionPlaybackState)
+            }
+        }
+    }
+
     private var queuesRestored = false
 
     var repeatMode = 0
@@ -293,6 +303,7 @@ class MusicService : MediaBrowserServiceCompat(),
         ContextCompat.registerReceiver(this, widgetIntentReceiver, IntentFilter(APP_WIDGET_UPDATE), ContextCompat.RECEIVER_NOT_EXPORTED)
         ContextCompat.registerReceiver(this, updateFavoriteReceiver, IntentFilter(FAVORITE_STATE_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED)
         registerReceiver(lockScreenReceiver, IntentFilter(Intent.ACTION_SCREEN_ON))
+        registerReceiver(clockTickReceiver, IntentFilter(Intent.ACTION_TIME_TICK))
         sessionToken = mediaSession?.sessionToken
         notificationManager = getSystemService()
         initNotification()
@@ -338,6 +349,7 @@ class MusicService : MediaBrowserServiceCompat(),
         unregisterReceiver(widgetIntentReceiver)
         unregisterReceiver(updateFavoriteReceiver)
         unregisterReceiver(lockScreenReceiver)
+        unregisterReceiver(clockTickReceiver)
         if (headsetReceiverRegistered) {
             unregisterReceiver(headsetReceiver)
             headsetReceiverRegistered = false
@@ -670,7 +682,7 @@ class MusicService : MediaBrowserServiceCompat(),
                 }
             }
 
-            ALBUM_ART_ON_LOCK_SCREEN, BLURRED_ALBUM_ART -> updateMediaSessionMetaData(::updateMediaSessionPlaybackState)
+            ALBUM_ART_ON_LOCK_SCREEN, BLURRED_ALBUM_ART, "clock_instead_of_cover" -> updateMediaSessionMetaData(::updateMediaSessionPlaybackState)
             COLORED_NOTIFICATION -> {
                 playingNotification?.updateMetadata(currentSong) {
                     playingNotification?.setPlaying(isPlaying)
@@ -1075,7 +1087,15 @@ class MusicService : MediaBrowserServiceCompat(),
 
         // We must send the album art in METADATA_KEY_ALBUM_ART key on A13+ or
         // else album art is blurry in notification
-        if (isAlbumArtOnLockScreen || VersionUtils.hasT()) {
+        if (PreferenceUtil.isClockInsteadOfCover) {
+            val clockBitmap = ClockArtworkGenerator.generateClockBitmap(this)
+            metaData.putBitmap(
+                MediaMetadataCompat.METADATA_KEY_ALBUM_ART,
+                clockBitmap
+            )
+            mediaSession?.setMetadata(metaData.build())
+            onCompletion()
+        } else if (isAlbumArtOnLockScreen || VersionUtils.hasT()) {
             // val screenSize: Point = RetroUtil.getScreenSize(this)
             val request = Glide.with(this)
                 .asBitmap()

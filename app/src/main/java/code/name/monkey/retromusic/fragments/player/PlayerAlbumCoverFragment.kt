@@ -102,7 +102,6 @@ class PlayerAlbumCoverFragment : AbsMusicServiceFragment(R.layout.fragment_playe
                 }
             }
         }
-
     }
 
     override fun onUpdateProgressViews(progress: Int, total: Int) {
@@ -116,6 +115,8 @@ class PlayerAlbumCoverFragment : AbsMusicServiceFragment(R.layout.fragment_playe
         setupViewPager()
         progressViewUpdateHelper = MusicProgressViewUpdateHelper(this, 500, 1000)
         maybeInitLyrics()
+        updateClockVisibility()
+
         lrcView.apply {
             setDraggable(true) { time ->
                 MusicPlayerRemote.seekTo(time.toInt())
@@ -159,6 +160,7 @@ class PlayerAlbumCoverFragment : AbsMusicServiceFragment(R.layout.fragment_playe
     override fun onResume() {
         super.onResume()
         maybeInitLyrics()
+        updateClockVisibility()
         PreferenceManager.getDefaultSharedPreferences(requireContext())
             .registerOnSharedPreferenceChangeListener(this)
     }
@@ -201,6 +203,19 @@ class PlayerAlbumCoverFragment : AbsMusicServiceFragment(R.layout.fragment_playe
             LYRICS_TYPE -> {
                 maybeInitLyrics()
             }
+            "clock_instead_of_cover" -> {
+                updateClockVisibility()
+            }
+        }
+    }
+
+    private fun updateClockVisibility() {
+        val showClock = PreferenceUtil.isClockInsteadOfCover
+        binding.playerClockContainer.isVisible = showClock
+        binding.viewPager.visibility = if (showClock) View.INVISIBLE else View.VISIBLE
+        if (showClock) {
+            binding.coverLyrics.isVisible = false
+            binding.lyricsView.isVisible = false
         }
     }
 
@@ -215,6 +230,10 @@ class PlayerAlbumCoverFragment : AbsMusicServiceFragment(R.layout.fragment_playe
     }
 
     private fun showLyrics(visible: Boolean) {
+        if (PreferenceUtil.isClockInsteadOfCover) {
+            updateClockVisibility()
+            return
+        }
         binding.coverLyrics.isVisible = false
         binding.lyricsView.isVisible = false
         binding.viewPager.isVisible = true
@@ -235,7 +254,6 @@ class PlayerAlbumCoverFragment : AbsMusicServiceFragment(R.layout.fragment_playe
 
     private fun maybeInitLyrics() {
         val nps = PreferenceUtil.nowPlayingScreen
-        // Don't show lyrics container for below conditions
         if (lyricViewNpsList.contains(nps) && PreferenceUtil.showLyrics) {
             showLyrics(true)
             if (PreferenceUtil.lyricsType == CoverLyricsType.REPLACE_COVER) {
@@ -272,7 +290,6 @@ class PlayerAlbumCoverFragment : AbsMusicServiceFragment(R.layout.fragment_playe
 
     override fun onPageScrollStateChanged(state: Int) {
     }
-
 
     private fun notifyColorChange(color: MediaNotificationProcessor) {
         callbacks?.onColorChanged(color)

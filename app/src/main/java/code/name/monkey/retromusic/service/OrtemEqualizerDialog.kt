@@ -3,6 +3,7 @@ package code.name.monkey.retromusic.service
 import android.app.Dialog
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
@@ -32,6 +33,7 @@ class OrtemEqualizerDialog : DialogFragment() {
         }
 
         val eqManager = OrtemEqualizerManager.getInstance(ctx)
+        val isFallback = eqManager.isFallbackMode || !OrtemEqualizerManager.isDynamicsProcessingSupported()
         val density = resources.displayMetrics.density
         val pad = (16 * density).toInt()
         val accentColor = ThemeStore.accentColor(ctx)
@@ -50,35 +52,61 @@ class OrtemEqualizerDialog : DialogFragment() {
             setPadding(pad, pad, pad, pad)
         }
 
+        // Aviso visual si DynamicsProcessing no está soportado o falló en este dispositivo
+        if (isFallback) {
+            val warningBanner = TextView(ctx).apply {
+                text = "⚠ Compatibility Mode: 32-bit DynamicsProcessing is not supported by this device's audio HAL. Using standard Android equalizer (MBC & Pre-Amp unavailable)."
+                setTextColor(Color.parseColor("#FFD54F"))
+                textSize = 12.5f
+                val bannerPad = (10 * density).toInt()
+                setPadding(bannerPad, bannerPad, bannerPad, bannerPad)
+                background = GradientDrawable().apply {
+                    setColor(Color.parseColor("#2B2111"))
+                    cornerRadius = 10 * density
+                    setStroke((1 * density).toInt(), Color.parseColor("#FFB300"))
+                }
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    bottomMargin = (10 * density).toInt()
+                }
+            }
+            root.addView(warningBanner)
+        }
+
         // Dynamic Punch (MBC + Limiter) switch
         val switchDynamicPunch = MaterialSwitch(ctx).apply {
             text = "Dynamic Punch (MBC + Limiter)"
-            isChecked = eqManager.isDynamicPunchEnabled
-            isEnabled = eqManager.isEnabled
+            isChecked = !isFallback && eqManager.isDynamicPunchEnabled
+            isEnabled = !isFallback && eqManager.isEnabled
+            alpha = if (isFallback) 0.45f else 1.0f
             thumbTintList = switchThumbTint
             trackTintList = switchTrackTint
             setPadding(0, (4 * density).toInt(), 0, 0)
             setOnCheckedChangeListener { _, isChecked ->
-                eqManager.isDynamicPunchEnabled = isChecked
+                if (!isFallback) {
+                    eqManager.isDynamicPunchEnabled = isChecked
+                }
             }
         }
 
         // Enable / Disable switch
         val switchEnable = MaterialSwitch(ctx).apply {
-            text = "Enable Equalizer (32-bit Float)"
+            text = if (isFallback) "Enable Equalizer (Compatibility Mode)" else "Enable Equalizer (32-bit Float)"
             isChecked = eqManager.isEnabled
             thumbTintList = switchThumbTint
             trackTintList = switchTrackTint
             setOnCheckedChangeListener { _, isChecked ->
                 eqManager.isEnabled = isChecked
-                switchDynamicPunch.isEnabled = isChecked
+                switchDynamicPunch.isEnabled = !isFallback && isChecked
             }
         }
 
         root.addView(switchEnable)
         root.addView(switchDynamicPunch)
 
-        // Loudness slider (0.0 dB to +10.0 dB -> protegido por el Limiter interno)
+        // Loudness slider (0.0 dB to +10.0 dB)
         val loudnessRow = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -121,20 +149,25 @@ class OrtemEqualizerDialog : DialogFragment() {
         loudnessRow.addView(loudnessValLabel)
         root.addView(loudnessRow)
 
-        // Pre-Amp slider (-12.0 dB to 0.0 dB) con indicador visual (Auto)
+        // Pre-Amp slider (-12.0 dB to 0.0 dB) - deshabilitado en modo compatibilidad
         val preAmpRow = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            alpha = if (isFallback) 0.45f else 1.0f
             setPadding(0, (4 * density).toInt(), 0, (8 * density).toInt())
         }
 
         val preAmpLabel = TextView(ctx).apply {
-            text = if (eqManager.isAutoPreAmpEnabled) "Pre-Amp (Auto)" else "Pre-Amp"
+            text = when {
+                isFallback -> "Pre-Amp (N/A)"
+                eqManager.isAutoPreAmpEnabled -> "Pre-Amp (Auto)"
+                else -> "Pre-Amp"
+            }
             width = (92 * density).toInt()
             textSize = 13f
         }
 
-        val initialPreAmp = eqManager.preAmpDb
+        val initialPreAmp = if (isFallback) 0f else eqManager.preAmpDb
         val preAmpValLabel = TextView(ctx).apply {
             text = String.format(Locale.US, "%.1f dB", initialPreAmp)
             width = (68 * density).toInt()
@@ -143,13 +176,14 @@ class OrtemEqualizerDialog : DialogFragment() {
 
         val preAmpSeekBar = SeekBar(ctx).apply {
             max = 120
+            isEnabled = !isFallback
             progress = ((initialPreAmp + 12f) * 10f).toInt()
             progressTintList = ColorStateList.valueOf(accentColor)
             thumbTintList = ColorStateList.valueOf(accentColor)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
-                    if (fromUser) {
+                    if (fromUser && !isFallback) {
                         eqManager.isAutoPreAmpEnabled = false
                         preAmpLabel.text = "Pre-Amp"
                         val db = (progress - 120) / 10f
@@ -192,8 +226,10 @@ class OrtemEqualizerDialog : DialogFragment() {
             if (!switchEnable.isChecked) {
                 switchEnable.isChecked = true
             }
-            eqManager.isAutoPreAmpEnabled = true
-            preAmpLabel.text = "Pre-Amp (Auto)"
+            if (!isFallback) {
+                eqManager.isAutoPreAmpEnabled = true
+                preAmpLabel.text = "Pre-Amp (Auto)"
+            }
             for (i in gains.indices) {
                 eqManager.setBandGain(i, gains[i])
                 if (i < seekBars.size) {
@@ -201,9 +237,11 @@ class OrtemEqualizerDialog : DialogFragment() {
                     valueLabels[i].text = String.format(Locale.US, "%+.1f dB", gains[i])
                 }
             }
-            val autoDb = eqManager.recalculateAutoPreAmp()
-            preAmpSeekBar.progress = ((autoDb + 12f) * 10f).toInt()
-            preAmpValLabel.text = String.format(Locale.US, "%.1f dB", autoDb)
+            if (!isFallback) {
+                val autoDb = eqManager.recalculateAutoPreAmp()
+                preAmpSeekBar.progress = ((autoDb + 12f) * 10f).toInt()
+                preAmpValLabel.text = String.format(Locale.US, "%.1f dB", autoDb)
+            }
         }
 
         // Botones Custom 1 y Custom 2 (Tap = cargar, Long-press = guardar)
@@ -303,7 +341,7 @@ class OrtemEqualizerDialog : DialogFragment() {
                             val db = (progress - 150) / 10f
                             eqManager.setBandGain(i, db)
                             valLabel.text = String.format(Locale.US, "%+.1f dB", db)
-                            if (eqManager.isAutoPreAmpEnabled) {
+                            if (!isFallback && eqManager.isAutoPreAmpEnabled) {
                                 preAmpLabel.text = "Pre-Amp (Auto)"
                                 val autoDb = eqManager.preAmpDb
                                 preAmpSeekBar.progress = ((autoDb + 12f) * 10f).toInt()
@@ -330,7 +368,7 @@ class OrtemEqualizerDialog : DialogFragment() {
         }
 
         return MaterialAlertDialogBuilder(ctx)
-            .setTitle("10-Band Equalizer")
+            .setTitle(if (isFallback) "Equalizer (Compatibility Mode)" else "10-Band Equalizer")
             .setView(scrollView)
             .setNeutralButton("Reset (0 dB)", null)
             .setPositiveButton("Done", null)
@@ -342,8 +380,8 @@ class OrtemEqualizerDialog : DialogFragment() {
                         setTextColor(accentColor)
                         setOnClickListener {
                             eqManager.resetAll()
-                            switchDynamicPunch.isChecked = true
-                            preAmpLabel.text = "Pre-Amp (Auto)"
+                            switchDynamicPunch.isChecked = !isFallback
+                            preAmpLabel.text = if (isFallback) "Pre-Amp (N/A)" else "Pre-Amp (Auto)"
                             loudnessSeekBar.progress = 0
                             loudnessValLabel.text = "+0.0 dB"
                             preAmpSeekBar.progress = 120
@@ -358,3 +396,5 @@ class OrtemEqualizerDialog : DialogFragment() {
             }
     }
 }
+
+

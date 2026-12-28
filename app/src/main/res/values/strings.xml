@@ -176,6 +176,7 @@
     <string name="edit_normal_lyrics">Edit Lyrics</string>
     <string name="edit_synced_lyrics">Edit Synced Lyrics</string>
     <string name="empty">Empty</string>
+    <string name="eq_fallback_mode_notice">Compatibility mode: 32-bit DynamicsProcessing is not supported by this device audio HAL. Using standard Android equalizer.</string>
     <string name="equalizer">Equalizer</string>
     <string name="error_create_backup">Couldn\u2019t create backup</string>
     <string name="error_delete_backup">Couldn\u2019t delete backup</string>

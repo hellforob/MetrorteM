@@ -101,6 +101,7 @@ import androidx.car.app.connection.CarConnection
 import androidx.lifecycle.Observer
 import code.name.monkey.retromusic.util.ClockArtworkGenerator
 import code.name.monkey.retromusic.util.PreferenceUtil
+import org.koin.android.ext.android.get
 
 /**
  * @author Karim Abou Zeid (kabouzeid), Andrew Neal. Modified by Prathamesh More
@@ -330,6 +331,10 @@ class MusicService : MediaBrowserServiceCompat(),
         mMusicProvider.setMusicService(this)
         storage = PersistentStorage.getInstance(this)
         CarConnection(this).type.observeForever(carConnectionObserver)
+        playerHandler?.post {
+            val repo = get<code.name.monkey.retromusic.repository.SongRepository>()
+            code.name.monkey.retromusic.auto.AutoFolderCache.ensureCache(repo)
+        }
     }
 
     private var wasConnectedToCar = false

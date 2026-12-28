@@ -108,10 +108,10 @@ class FoldersFragment : AbsMainActivityFragment(R.layout.fragment_folder),
         reenterTransition = MaterialFadeThrough()
 
         setUpBreadCrumbs()
-        checkForMargins()
         setUpRecyclerView()
         setUpAdapter()
         setUpTitle()
+        checkForMargins()
         lifecycleScope.launch(Dispatchers.IO) {
             val songRepository: code.name.monkey.retromusic.repository.SongRepository = get()
             code.name.monkey.retromusic.auto.AutoFolderCache.ensureCache(songRepository)
@@ -415,11 +415,19 @@ class FoldersFragment : AbsMainActivityFragment(R.layout.fragment_folder),
     }
 
     private fun checkForMargins() {
-        if (mainActivity.isBottomNavVisible) {
-            binding.recyclerView.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                bottomMargin = dip(R.dimen.bottom_nav_height)
-            }
+        val bottomNavHeight = if (mainActivity.isBottomNavVisible) {
+            dip(R.dimen.bottom_nav_height)
+        } else {
+            0
         }
+        val extraBottomSpace = (140 * resources.displayMetrics.density).toInt()
+        binding.recyclerView.clipToPadding = false
+        binding.recyclerView.setPadding(
+            binding.recyclerView.paddingLeft,
+            binding.recyclerView.paddingTop,
+            binding.recyclerView.paddingRight,
+            bottomNavHeight + extraBottomSpace
+        )
     }
 
     private fun checkIsEmpty() {

@@ -59,22 +59,18 @@ class MainActivity : AbsSlidingMusicPanelActivity() {
         val navInflater = navController.navInflater
         val navGraph = navInflater.inflate(R.navigation.main_graph)
 
-        val categoryInfo: CategoryInfo = PreferenceUtil.libraryCategory.first { it.visible }
-        if (categoryInfo.visible) {
-            if (!navGraph.contains(PreferenceUtil.lastTab)) PreferenceUtil.lastTab =
-                categoryInfo.category.id
-            navGraph.setStartDestination(
-                if (PreferenceUtil.rememberLastTab) {
-                    PreferenceUtil.lastTab.let {
-                        if (it == 0) {
-                            categoryInfo.category.id
-                        } else {
-                            it
-                        }
-                    }
-                } else categoryInfo.category.id
-            )
+        val homeVisible = PreferenceUtil.libraryCategory.any {
+            it.category.id == R.id.action_home && it.visible
         }
+        val fallbackId = PreferenceUtil.libraryCategory.first { it.visible }.category.id
+        navGraph.setStartDestination(
+            if (homeVisible && navGraph.contains(R.id.action_home)) {
+                R.id.action_home
+            } else {
+                fallbackId
+            }
+        )
+
         navController.graph = navGraph
         navigationView.setupWithNavController(navController)
         // Scroll Fragment to top

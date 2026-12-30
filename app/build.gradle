@@ -98,10 +98,6 @@ dependencies {
 
     implementation "com.google.android.material:material:$mdc_version"
 
-    def retrofit_version = '2.9.0'
-    implementation "com.squareup.retrofit2:retrofit:$retrofit_version"
-    implementation "com.squareup.retrofit2:converter-gson:$retrofit_version"
-
     def material_dialog_version = "3.3.0"
     implementation "com.afollestad.material-dialogs:core:$material_dialog_version"
     implementation "com.afollestad.material-dialogs:input:$material_dialog_version"
@@ -136,6 +132,7 @@ dependencies {
     implementation 'cat.ereza:customactivityoncrash:2.4.0'
     implementation 'me.tankery.lib:circularSeekBar:1.4.2'
     implementation "androidx.car.app:app:1.2.0"
+    implementation 'com.google.code.gson:gson:2.10.1'
 
     def media3_version = "1.1.1"
     implementation "androidx.media3:media3-exoplayer:$media3_version"

@@ -1,1 +1,1 @@
-Best material design music player for Android
+Offline Material Design music player with 32-bit float audio & 10-band EQ

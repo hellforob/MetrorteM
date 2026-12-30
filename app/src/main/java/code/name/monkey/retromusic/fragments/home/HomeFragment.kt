@@ -51,6 +51,16 @@ import code.name.monkey.retromusic.util.PreferenceUtil.userName
 import com.bumptech.glide.Glide
 import com.google.android.material.transition.MaterialFadeThrough
 import com.google.android.material.transition.MaterialSharedAxis
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ReplacementSpan
+import android.graphics.Typeface
+import android.text.TextPaint
+import android.text.style.MetricAffectingSpan
+import androidx.core.content.res.ResourcesCompat
+import kotlin.math.roundToInt
 
 class HomeFragment :
     AbsMainActivityFragment(R.layout.fragment_home), IScrollHelper {
@@ -162,7 +172,65 @@ class HomeFragment :
         binding.toolbar.setNavigationOnClickListener {
             findNavController().navigate(R.id.action_search, null, navOptions)
         }
-        binding.appBarLayout.title = getString(R.string.app_name)
+        binding.appBarLayout.title = createMirroredBrandTitle()
+    }
+
+    private fun createMirroredBrandTitle(): SpannableString {
+        // Escribimos "METRORTEM" con letras normales para que todas tengan idéntico grosor y altura
+        val rawTitle = "METRORTEM"
+        val spannable = SpannableString(rawTitle)
+
+        // 1. Forzamos la fuente incluida en la app
+        val customTypeface = ResourcesCompat.getFont(requireContext(), R.font.manrope_regular)
+        if (customTypeface != null) {
+            spannable.setSpan(
+                CustomTypefaceSpan(customTypeface),
+                0,
+                rawTitle.length,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+
+        // 2. Invertimos horizontalmente cada letra individual de "RTE" (índices 5, 6 y 7)
+        for (i in 5..7) {
+            spannable.setSpan(
+                MirrorTextSpan(),
+                i,
+                i + 1,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+
+        return spannable
+    }
+
+    private class CustomTypefaceSpan(private val typeface: Typeface) : MetricAffectingSpan() {
+        override fun updateDrawState(tp: TextPaint) {
+            tp.typeface = typeface
+        }
+
+        override fun updateMeasureState(textPaint: TextPaint) {
+            textPaint.typeface = typeface
+        }
+    }
+
+    private class MirrorTextSpan : ReplacementSpan() {
+        override fun getSize(
+            paint: Paint, text: CharSequence, start: Int, end: Int, fm: Paint.FontMetricsInt?
+        ): Int {
+            return paint.measureText(text, start, end).roundToInt()
+        }
+
+        override fun draw(
+            canvas: Canvas, text: CharSequence, start: Int, end: Int,
+            x: Float, top: Int, y: Int, bottom: Int, paint: Paint
+        ) {
+            val width = paint.measureText(text, start, end)
+            canvas.save()
+            canvas.scale(-1f, 1f, x + width / 2f, y.toFloat())
+            canvas.drawText(text, start, end, x, y.toFloat(), paint)
+            canvas.restore()
+        }
     }
 
     private fun loadProfile() {

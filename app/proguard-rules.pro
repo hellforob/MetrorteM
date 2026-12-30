@@ -79,3 +79,12 @@
     public static int d(...);
     public static int e(...);
 }
+
+# Media3 ExoPlayer & Audio Effects
+-keep class androidx.media3.** { *; }
+-dontwarn androidx.media3.**
+-keep class android.media.audiofx.** { *; }
+
+# Android Auto (Car App Library)
+-keep class androidx.car.app.** { *; }
+-dontwarn androidx.car.app.**

@@ -58,6 +58,9 @@ Este repositorio se publica estrictamente para compartir el código fuente bajo 
 - **Modo reloj digital (Reproduciendo ahora y Android Auto):** Opción en *Personalize* para sustituir la carátula por un reloj digital grande de alto contraste con fecha, generado dinámicamente también para Android Auto.
 
 
+> **ℹ️ Nota sobre versiones de Android:** Aunque **MetrorteM** se instala y reproduce audio en coma flotante de 32 bits desde **Android 6.0 (API 23) o superior**, el conjunto avanzado de procesamiento DSP (ecualizador de 10 bandas, Pre-Amp inteligente, Dynamic Punch MBC, limitador True-Peak y sonoridad integrada) utiliza la API nativa `DynamicsProcessing` y requiere **Android 9.0 (API 28) o superior**.
+
+
 ## 📦 Funciones base heredadas
 
 Se mantienen intactas todas las funciones principales de Metro, incluyendo:

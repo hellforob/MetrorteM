@@ -58,6 +58,9 @@ This repository is published strictly to share the source code under a free lice
 - **Digital Clock Mode (Now Playing & Android Auto):** Option in *Personalize* to replace the album cover with a large high-contrast digital clock and date, dynamically rendered for Android Auto as well.
 
 
+> **ℹ️ Android Version Note:** While **MetrorteM** installs and plays 32-bit Float audio on **Android 6.0 (API 23) and above**, the advanced DSP suite (10-band EQ, Smart Auto Pre-Amp, Dynamic Punch MBC, True-Peak Limiter, and Integrated Loudness) relies on Android's native `DynamicsProcessing` API and requires **Android 9.0 (API 28) or higher**.
+
+
 ## 📦 Inherited Base Features
 
 All core features from Metro remain intact, including:

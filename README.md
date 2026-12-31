@@ -19,15 +19,15 @@ This repository is published strictly to share the source code under a free lice
 
 | Home | Home light | Digital Clock Mode |
 | :---: | :---: | :---: |
-| ![Home](fastlane/metadata/android/en-US/images/phoneScreenshots/1.png) | ![Now Playing](screenshots/11Homeli.jpg) | ![Digital Clock Mode](screenshots/31Clock.jpg) |
+| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="220"> | <img src="screenshots/11Homeli.jpg" width="220"> | <img src="screenshots/31Clock.jpg" width="220"> |
 
 | 10-Band 32-bit EQ | Folder Browser | Personalization |
 | :---: | :---: | :---: |
-| ![10-Band 32-bit EQ](screenshots/52Eqri.jpg) | ![Folder Browser](fastlane/metadata/android/en-US/images/phoneScreenshots/7.png) | ![Personalization](screenshots/63Personalize.jpg) |
+| <img src="screenshots/52Eqri.jpg" width="220"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" width="220"> | <img src="screenshots/63Personalize.jpg" width="220"> |
 
 | Normal style | Card style | Material style |
 | :---: | :---: | :---: |
-| ![Normal style](screenshots/21Normal.jpg) | ![Card style](screenshots/22Card.jpg) | ![Material style](screenshots/26Material.jpg) |
+| <img src="screenshots/21Normal.jpg" width="220"> | <img src="screenshots/22Card.jpg" width="220"> | <img src="screenshots/26Material.jpg" width="220"> |
 
 ### Android Auto
 ![Android Auto](fastlane/metadata/android/en-US/images/AA.png)

@@ -18,15 +18,15 @@ Este repositorio se publica estrictamente para compartir el código fuente bajo 
 
 | Inicio | Inicio claro | Modo reloj digital |
 | :---: | :---: | :---: |
-| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" height="400"> | <img src="screenshots/11Homeli.jpg" height="400"> | <img src="screenshots/31Clock.jpg" height="400"> |
+| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" height="360"> | <img src="screenshots/11Homeli.jpg" height="360"> | <img src="screenshots/31Clock.jpg" height="360"> |
 
 | Ecualizador 32-bit | Carpetas | Personalización |
 | :---: | :---: | :---: |
-| <img src="screenshots/52Eqri.jpg" height="400"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" height="400"> | <img src="screenshots/63Personalize.jpg" height="400"> |
+| <img src="screenshots/52Eqri.jpg" height="360"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" height="360"> | <img src="screenshots/63Personalize.jpg" height="360"> |
 
 | Estilo normal | Estilo tarjeta | Estilo material |
 | :---: | :---: | :---: |
-| <img src="screenshots/21Normal.jpg" height="400"> | <img src="screenshots/22Card.jpg" height="400"> | <img src="screenshots/26Material.jpg" height="400"> |
+| <img src="screenshots/21Normal.jpg" height="360"> | <img src="screenshots/22Card.jpg" height="360"> | <img src="screenshots/26Material.jpg" height="360"> |
 
 ### Android Auto
 ![Android Auto](fastlane/metadata/android/en-US/images/AA.png)

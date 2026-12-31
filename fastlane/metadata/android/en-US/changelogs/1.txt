@@ -1,0 +1,86 @@
+<html>
+
+<head>
+    <style type="text/css">
+        * {
+            word-wrap: break-word;
+        }
+
+        div {
+            margin: 20px 10px;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        h2 {
+            margin-block-end: 0rem;
+            margin-block-start: 0rem;
+            display: inline-block;
+            vertical-align: center;
+        }
+
+        li {
+            font-size: 0.85rem;
+            padding: 0.5rem 0;
+        }
+
+        ul {
+            padding-left: 1.5rem;
+            margin-top: 0rem;
+            margin-bottom: 0rem;
+        }
+
+        p {
+            font-size: 0.8rem;
+        }
+
+        span {
+            font-size: 0.7rem;
+        }
+
+        h5 {
+            margin-block-start: 0;
+            margin-block-end: 0.5rem;
+        }
+
+        h3 {
+            margin: 10px 0px;
+            font-size: 1rem;
+        }
+
+        .tag {
+            border-radius: 5px;
+            margin-left: 10px;
+            padding: 5px;
+            display: inline-block;
+            vertical-align: top;
+        }
+
+        {style-placeholder}
+    </style>
+</head>
+
+<body>
+
+<h3>v1.0</h3>
+<ul>
+    <li><b>Audio Engine &amp; 32-bit Float Pipeline:</b> Migrated to Media3 ExoPlayer with a 32-bit Float PCM audio path (ENCODING_PCM_FLOAT) and DynamicsProcessing DSP chain to preserve dynamic range and processing precision.</li>
+    <li><b>10-Band Precision Graphic Equalizer:</b> 31 Hz – 16 kHz bands (±15.0 dB range in 0.1 dB steps) with 6 built-in presets (Flat, Bass Boost, Rock, Pop, Vocal, Treble) plus 2 persistent user slots (Custom 1 &amp; Custom 2) with tap-to-load and long-press-to-save support.</li>
+    <li><b>Smart Auto Pre-Amp &amp; Manual Headroom (-12.0 dB to 0.0 dB):</b> Automatically attenuates input gain based on peak boosts and adjacent band overlap to prevent limiter pumping, with seamless manual override.</li>
+    <li><b>Toggleable Dynamic Punch (4-Band MBC + Master Limiter):</b> Combines a 4-band Multi-Band Compressor (≤120 Hz, 120–800 Hz, 800–4500 Hz, 4500–20000 Hz) with a -0.8 dB True-Peak anti-clipping limiter. Includes a dedicated switch to bypass compression for pure EQ work.</li>
+    <li><b>Clip-Free Integrated Loudness (+0.0 dB to +10.0 dB):</b> Processed inside the unified DynamicsProcessing graph prior to the master limiter ceiling to boost perceived loudness without digital clipping.</li>
+    <li><b>Quick Now Playing EQ Shortcut:</b> Direct equalizer icon in the now playing button toolbar.</li>
+    <li><b>Custom Identity:</b> Independent package ID allows maintaining Metro installed alongside MetrorteM.</li>
+    <li><b>In-Memory Folder Tree Cache:</b> Pre-indexes the local directory hierarchy and track metadata in RAM to eliminate repeated disk reads and MediaStore queries, achieving near-instant loading and queueing even in folders with 1,000+ tracks.</li>
+    <li><b>Enhanced Folder Browsing &amp; Android Auto Experience:</b>
+        <ul>
+            <li><b>Instant Recursive "Play All" Button:</b> Direct shortcut at the top of each folder in Android Auto to immediately queue and play all tracks inside.</li>
+            <li><b>Smart Alphabetical Grid Grouping:</b> Automatically organizes large folders (&gt;60 tracks) into high-contrast grid tiles (#, A–Z) on Android Auto to prevent endless scrolling.</li>
+            <li><b>Track Count &amp; Total Duration Metadata:</b> Displays the number of songs and cumulative duration beneath each folder across both Android Auto and the mobile folder browser.</li>
+        </ul>
+    </li>
+    <li><b>Digital Clock Mode (Now Playing &amp; Android Auto):</b> Option in Personalize to replace the album cover with a large high-contrast digital clock and date, dynamically rendered for Android Auto as well.</li>
+</ul>
+</body>
+</html>

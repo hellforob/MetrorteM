@@ -15,6 +15,22 @@ All credit for the core architecture, design, features, and baseline settings be
 
 This repository is published strictly to share the source code under a free license in case anyone else finds it useful or wants to build upon it. This is a personal project shared "as-is" with no active support or issue tracking. For the official, supported release, please visit the original Metro repository.
 
+## 📸 Screenshots
+
+| Home | Home light | Digital Clock Mode |
+| :---: | :---: | :---: |
+| ![Home](fastlane/metadata/android/en-US/images/phoneScreenshots/1.png) | ![Now Playing](screenshots/11Homeli.jpg) | ![Digital Clock Mode](screenshots/31Clock.jpg) |
+
+| 10-Band 32-bit EQ | Folder Browser | Personalization |
+| :---: | :---: | :---: |
+| ![10-Band 32-bit EQ](screenshots/52Eqri.jpg) | ![Folder Browser](fastlane/metadata/android/en-US/images/phoneScreenshots/7.png) | ![Personalization](screenshots/63Personalize.jpg) |
+
+| Normal style | Card style | Material style |
+| :---: | :---: | :---: |
+| ![Normal style](screenshots/21Normal.jpg) | ![Card style](screenshots/22Card.jpg) | ![Material style](screenshots/26Material.jpg) |
+
+### Android Auto
+![Android Auto](fastlane/metadata/android/en-US/images/AA.png)
 
 ## ✨ Key Differences from Metro
 

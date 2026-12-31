@@ -4,13 +4,32 @@
 
 **Aviso importante: Este proyecto es un fork personal y mejorado de Metro (creado por MuntashirAkon y basado en RetroMusicPlayer).**
 
+
 ## Acerca de este fork
 
 MetrorteM nació con un objetivo personal: lograr una reproducción de audio de alta precisión sobre una base de código abierto 100 % libre, sin conexión (offline) y modificable. Todo el mérito de la arquitectura principal, el diseño, las funciones y la configuración base pertenece a Metro y a sus autores originales. Sin su trabajo fundamental este fork no existiría.
 
+
 ## ⚠ Aviso sobre soporte y mantenimiento
 
 Este repositorio se publica estrictamente para compartir el código fuente bajo una licencia libre por si a alguien más le resulta útil o desea desarrollar sobre él. Es un proyecto personal compartido «tal cual» (*as-is*), sin soporte activo ni seguimiento de incidencias (*issues*). Para obtener la versión oficial con soporte, visita el repositorio original de Metro.
+
+## 📸 Capturas de pantalla
+
+| Inicio | Inicio claro | Modo reloj digital |
+| :---: | :---: | :---: |
+| ![Inicio](fastlane/metadata/android/en-US/images/phoneScreenshots/1.png) | ![Inicio claro](screenshots/11Homeli.jpg) | ![Modo reloj digital](screenshots/31Clock.jpg) |
+
+| Ecualizador 32-bit | Carpetas | Personalización |
+| :---: | :---: | :---: |
+| ![Ecualizador 32-bit](screenshots/52Eqri.jpg) | ![Carpetas](fastlane/metadata/android/en-US/images/phoneScreenshots/7.png) | ![Personalización](screenshots/63Personalize.jpg) |
+
+| Estilo normal | Estilo tarjeta | Estilo material |
+| :---: | :---: | :---: |
+| ![Estilo normal](screenshots/21Normal.jpg) | ![Estilo tarjeta](screenshots/22Card.jpg) | ![Estilo material](screenshots/26Material.jpg) |
+
+### Android Auto
+![Android Auto](fastlane/metadata/android/en-US/images/AA.png)
 
 ## ✨ Diferencias clave respecto a Metro
 
@@ -49,8 +68,10 @@ Se mantienen intactas todas las funciones principales de Metro, incluyendo:
 
 - Reproducción y biblioteca: reproducción sin pausas (*gapless*), exploración por carpetas, Android Auto, letras sincronizadas, editor de etiquetas, listas inteligentes y temporizador de apagado.
 
+
 ## 🗂 Licencia
 
 MetrorteM se distribuye bajo la licencia GNU General Public License v3.0 (GPLv3), disponible en `LICENSE.md`.
+
 
 **Nota: MetrorteM es estrictamente un reproductor de música local sin conexión. No admite la descarga de música ni la reproducción en streaming por internet.**
